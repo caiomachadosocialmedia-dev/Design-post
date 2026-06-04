@@ -17,7 +17,8 @@ estilo dos modelos de referência:
 | Branco | `#FFFFFF` | texto sobre azul |
 | Coral | `#DA4D47` | tracinho de divisão |
 
-Fonte: **Montserrat ExtraBold**.
+Fonte: **Classic / Clássica** (a grotesca neutra do Instagram). Renderizada
+com **Liberation Sans Bold**, equivalente métrico livre da Arial/Helvetica.
 
 ## Slides
 

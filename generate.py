@@ -12,7 +12,9 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 import os
 
 W, H = 1080, 1350
-FONT = "assets/fonts/Montserrat.ttf"
+# Fonte "Classic / Clássica" do Instagram = grotesca neutra (Helvetica/Arial).
+# Liberation Sans é o equivalente métrico livre da Arial.
+FONT = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
 OUT = "slides"
 os.makedirs(OUT, exist_ok=True)
 
@@ -24,13 +26,8 @@ WHITE = (255, 255, 255)
 CORAL = (218, 77, 71)
 
 
-def load_font(size, weight=800):
-    f = ImageFont.truetype(FONT, size)
-    try:
-        f.set_variation_by_axes([weight])
-    except Exception:
-        pass
-    return f
+def load_font(size, weight=None):
+    return ImageFont.truetype(FONT, size)
 
 
 def wrap(draw, text, font, max_w):
@@ -67,7 +64,7 @@ def block_metrics(draw, blocks, font, max_w, line_gap, para_gap):
     return rendered, total_h, max_line_w, lh
 
 
-def fit_font(draw, blocks, max_w, max_h, hi=96, lo=38):
+def fit_font(draw, blocks, max_w, max_h, hi=60, lo=30):
     """Acha o maior tamanho de fonte que cabe na caixa."""
     best = lo
     while lo <= hi:
@@ -85,23 +82,21 @@ def fit_font(draw, blocks, max_w, max_h, hi=96, lo=38):
 
 
 def render_slide(blocks, bg, fg, filename, divider=False,
-                 cta=None, side_margin=120, top_room=0.78):
+                 cta=None, side_margin=150, top_room=0.48, max_size=58):
     img = Image.new("RGB", (W, H), bg)
     draw = ImageDraw.Draw(img)
     max_w = W - 2 * side_margin
     cx = W // 2
 
-    # Faixa vertical disponível para o texto principal.
-    # Se houver CTA, reservamos a parte de baixo para ele.
-    band_top = int(H * (1 - top_room) / 2)
-    band_bottom = H - band_top
-    if cta:
-        band_bottom = H - 250
-    max_h = band_bottom - band_top
+    # O texto ocupa só a faixa central do slide -> bastante respiro em volta.
+    # Se houver CTA, deixamos a parte de baixo reservada pra ele.
+    band_top = 70
+    band_bottom = H - (250 if cta else 70)
+    max_h = int(H * top_room)
 
-    size = fit_font(draw, blocks, max_w, max_h)
+    size = fit_font(draw, blocks, max_w, max_h, hi=max_size)
     font = load_font(size)
-    line_gap = int(size * 0.16)
+    line_gap = int(size * 0.20)
     para_gap = int(size * 0.62)
     rendered, total_h, _, lh = block_metrics(
         draw, blocks, font, max_w, line_gap, para_gap)
@@ -111,7 +106,8 @@ def render_slide(blocks, bg, fg, filename, divider=False,
         div_h = para_gap  # espaço extra ocupado pelo tracinho
     total_with_div = total_h + div_h
 
-    y = band_top + (max_h - total_with_div) // 2
+    # centraliza o bloco verticalmente dentro da faixa disponível
+    y = band_top + ((band_bottom - band_top) - total_with_div) // 2
 
     for bi, lines in enumerate(rendered):
         for ln in lines:
